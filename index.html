@@ -38,8 +38,10 @@
 
     <!-- Hero -->
     <div class="hero">
-      <h1>Video İndir</h1>
-      <p>YouTube linkini yapıştır, kaliteyi seç, indir.</p>
+      <div class="hero-eyebrow">VİDEO & SES</div>
+      <h1>Sevdiğin içerik, seçtiğin kalite.</h1>
+      <p>YouTube linkini yapıştır. MP3 veya video olarak kaydet.</p>
+      <div class="hero-badge">MP3 <span>320 / 192 / 128 kbps</span></div>
     </div>
 
     <!-- URL Input -->
@@ -51,7 +53,7 @@
             <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
           </svg>
         </div>
-        <input type="text" id="urlInput" placeholder="YouTube video linkini buraya yapıştır..." autocomplete="off" spellcheck="false">
+        <input type="text" id="urlInput" aria-label="YouTube video bağlantısı" placeholder="YouTube video linkini buraya yapıştır..." autocomplete="off" spellcheck="false">
         <button class="paste-btn" id="btnPaste" title="Panodan yapıştır">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="9" y="9" width="13" height="13" rx="2"/>
@@ -80,14 +82,14 @@
     </div>
 
     <!-- Error Banner -->
-    <div class="error-banner hidden" id="errorBanner">
+    <div class="error-banner hidden" id="errorBanner" role="alert">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="10"/>
         <line x1="12" y1="8" x2="12" y2="12"/>
         <line x1="12" y1="16" x2="12.01" y2="16"/>
       </svg>
       <span id="errorText"></span>
-      <button class="error-dismiss" id="btnDismissError">
+      <button class="error-dismiss" id="btnDismissError" aria-label="Hatayı kapat">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
       </button>
     </div>
@@ -120,36 +122,52 @@
 
       <!-- Format Selection -->
       <div class="format-section">
-        <div class="format-label">Kalite Seçimi</div>
-        <div class="format-grid" id="formatGrid">
+        <div class="format-heading">
+          <div class="format-label">İndirme biçimi</div>
+          <div class="format-tabs" role="group" aria-label="İndirme biçimi">
+            <button id="modeAudio" class="mode-tab active" aria-pressed="true">MP3 Ses</button>
+            <button id="modeOriginal" class="mode-tab" aria-pressed="false">Orijinal Ses</button>
+            <button id="modeVideo" class="mode-tab" aria-pressed="false">MP4 Video</button>
+          </div>
+        </div>
+        <div class="format-grid audio-grid" id="formatGrid" role="group" aria-label="Çıkış kalitesi">
           <!-- Populated by JS -->
+        </div>
+        <div class="original-audio-note hidden" id="originalAudioNote">
+          <strong>Dönüşümü bekleme.</strong>
+          <p>Mevcut en iyi ses, yeniden kodlanmadan kaydedilir. İndirme bittiğinde dosyan hazırdır. Çıkış WebM veya M4A olabilir; MP3 değildir.</p>
+        </div>
+        <div class="audio-details" id="audioDetails">
+          <div class="source-audio" id="sourceAudio"></div>
+          <p id="audioQualityNote">Her seçenekte mevcut en iyi ses kaynağı kullanılır. kbps değeri MP3 çıkışını belirler; yüksek bir değer, kaynakta olmayan ses ayrıntısını geri getirmez.</p>
         </div>
       </div>
 
       <!-- Processing Options -->
-      <div class="process-section" style="padding: 0 16px 16px;">
+      <div class="process-section hidden" id="processSection">
         <div class="format-label">İşleme Yöntemi</div>
-        <div class="process-options" style="display: flex; flex-direction: column; gap: 8px;">
-          <label style="display: flex; align-items: center; gap: 8px; color: #e2e8f0; font-size: 0.9rem; cursor: pointer;">
+        <div class="process-options">
+          <label>
             <input type="radio" name="processMethod" value="fast" id="optFast" checked>
-            <span>Hızlı İşlem (Orijinal Kalite - Saniyeler sürer)</span>
+            <span>Hızlı işlem <small>Yeniden kodlamadan kaydet</small></span>
           </label>
-          <label style="display: flex; align-items: center; gap: 8px; color: #94a3b8; font-size: 0.9rem; cursor: pointer;">
+          <label>
             <input type="radio" name="processMethod" value="reencode" id="optReencode">
-            <span>Yeniden Kodla (Premiere Pro Uyumlu - Yavaş)</span>
+            <span>Yeniden kodla <small>Premiere Pro uyumlu · Daha uzun sürer</small></span>
           </label>
         </div>
       </div>
 
       <!-- Download Button -->
       <div class="download-section">
+        <div class="download-summary" id="downloadSummary" aria-live="polite"></div>
         <button class="btn-download" id="btnDownload">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
             <polyline points="7 10 12 15 17 10"/>
             <line x1="12" y1="15" x2="12" y2="3"/>
           </svg>
-          İndirmeyi Başlat
+          <span id="downloadLabel">MP3 İndir · 320 kbps</span>
         </button>
       </div>
     </div>
@@ -158,7 +176,7 @@
     <div class="progress-section hidden" id="progressSection">
       <div class="progress-card">
         <div class="progress-header">
-          <div class="progress-title" id="progressTitle">İndiriliyor...</div>
+          <div class="progress-title" id="progressTitle" role="status">İndiriliyor...</div>
           <div class="progress-percent" id="progressPercent">0%</div>
         </div>
         <div class="progress-bar-track">
@@ -177,14 +195,14 @@
     </div>
 
     <!-- Success Card (hidden by default) -->
-    <div class="success-card hidden" id="successCard">
+    <div class="success-card hidden" id="successCard" role="status">
       <div class="success-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="20 6 9 17 4 12"/>
         </svg>
       </div>
       <div class="success-title">İndirme Tamamlandı!</div>
-      <div class="success-subtitle">Video başarıyla kaydedildi.</div>
+      <div class="success-subtitle" id="successSubtitle">Dosya başarıyla kaydedildi.</div>
       <div class="success-actions">
         <button class="btn-open-folder" id="btnOpenFolder">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -198,7 +216,11 @@
 
     <!-- Footer -->
     <div class="footer">
-      yt-dlp altyapısı ile çalışır &middot; Kişisel kullanım için
+      <div class="engine-tools">
+        <span id="engineStatus" role="status">İndirme motoru kontrol ediliyor...</span>
+        <button id="btnUpdateEngine" class="btn-update-engine">Motoru güncelle</button>
+      </div>
+      <span>Kişisel kullanım için</span>
     </div>
 
   </div>

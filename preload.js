@@ -13,6 +13,8 @@ contextBridge.exposeInMainWorld('api', {
 
   // Video info
   fetchVideoInfo: (url) => ipcRenderer.invoke('fetch-video-info', url),
+  getEngineInfo: () => ipcRenderer.invoke('get-engine-info'),
+  updateEngine: () => ipcRenderer.invoke('update-engine'),
 
   // Download
   startDownload: (data) => ipcRenderer.send('start-download', data),
@@ -31,11 +33,15 @@ contextBridge.exposeInMainWorld('api', {
   onError: (callback) => {
     ipcRenderer.on('download-error', (_, msg) => callback(msg));
   },
+  onCancelled: (callback) => {
+    ipcRenderer.on('download-cancelled', () => callback());
+  },
 
   removeAllListeners: () => {
     ipcRenderer.removeAllListeners('download-progress');
     ipcRenderer.removeAllListeners('download-status');
     ipcRenderer.removeAllListeners('download-complete');
     ipcRenderer.removeAllListeners('download-error');
+    ipcRenderer.removeAllListeners('download-cancelled');
   },
 });

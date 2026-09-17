@@ -1,11 +1,14 @@
 {
   "name": "ytb-downloader",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Premium YouTube Video Downloader",
   "author": "YTB Downloader",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
+    "test": "node --test tests/*.test.js",
+    "test:ui": "electron tests/ui-smoke.cjs",
+    "prebuild": "node tools/check-engine.cjs",
     "build": "electron-builder --win"
   },
   "build": {
@@ -27,12 +30,20 @@
     },
     "files": [
       "main.js",
+      "download-options.js",
+      "audio-progress.js",
+      "engine.js",
+      "engine-versions.json",
       "preload.js",
       "index.html",
       "styles.css",
       "renderer.js"
     ],
     "extraResources": [
+      {
+        "from": "runtime/",
+        "to": "runtime/"
+      },
       {
         "from": "yt-dlp.exe",
         "to": "yt-dlp.exe"
